@@ -30,7 +30,7 @@ from typing import Any, Dict, List, Optional, Sequence
 import numpy as np
 
 from .settings import settings
-from .utils import ensure_dir, json_dump, now_tag
+from .utils import check_block_layers, ensure_dir, json_dump, now_tag
 
 
 def _reps(x: Any) -> np.ndarray:
@@ -622,6 +622,7 @@ class TargetProbe:
         many and optimistic: that is warned and recorded; give ``layer``, or choose it on other items,
         for an unbiased number. Saved by default to ``<output_root or output_root>/<name>/<time>``.
         """
+        check_block_layers(getattr(reps, "layers", None), "the representations")
         X = _reps(reps)
         if decoder is None:
             decoder = "shape" if target._structured else ("centroid" if target._by_class else "linear")

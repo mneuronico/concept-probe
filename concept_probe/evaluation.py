@@ -50,10 +50,16 @@ class EvalSet:
     paired: bool = False
     description: str = ""
     tokens: Optional[Tuple[Any, Any]] = None
+    #: the layers the representations said they hold (None for bare arrays)
+    layers: Optional[List[Any]] = field(default=None, init=False, repr=False)
 
     def __post_init__(self):
         if self.context is None:
             self.context = getattr(self.pos, "context", None)
+        names = [getattr(x, "layers", None) for x in (self.pos, self.neg)]
+        if names[0] is not None and names[1] is not None and list(names[0]) != list(names[1]):
+            raise ValueError(f"eval set {self.name!r}: pos holds the layers {list(names[0])} and neg {list(names[1])}")
+        self.layers = None if names[0] is None and names[1] is None else list(names[0] if names[0] is not None else names[1])
         self.pos = np.asarray(getattr(self.pos, "data", self.pos))
         self.neg = np.asarray(getattr(self.neg, "data", self.neg))
         if self.paired and len(self.pos) != len(self.neg):

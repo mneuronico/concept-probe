@@ -143,7 +143,7 @@ read_texts(model, tok, texts, ["text_mean", "text_last"])           # {name: rep
 read_texts(model, tok, texts, Readout(substring="river"))           # the tokens of a word
 read_texts(model, tok, texts, "text_tokens")                        # every token is a row (reps.items)
 read_texts(model, tok, prompts, Readout("input", "last"), add_generation_prompt=True)  # the token that predicts the reply
-read_texts(model, tok, texts, layers=["embeddings", 0, -1])
+read_texts(model, tok, texts, layers=["embeddings", 0, -1])          # to look at; a probe needs every block
 read_encoded(model, tok, generations.encodings())                    # completions, as generated
 ```
 

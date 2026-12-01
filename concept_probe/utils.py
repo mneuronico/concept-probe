@@ -82,6 +82,24 @@ def resolve_layer_index(value: Any, num_layers: int, what: str = "layer") -> int
     return resolved
 
 
+def check_block_layers(layers: Any, what: str) -> None:
+    """Raise unless ``layers`` (the ``layers`` of representations, or None for a bare array) is
+    ``[0, 1, ..., k - 1]``: a probe numbers its layers by the model's blocks, so row ``l`` of the
+    representations has to be block ``l``. Otherwise the direction fitted on one row would be read
+    and steered at another block, with nothing to show it."""
+    if layers is None:
+        return
+    names = list(layers)
+    if names != list(range(len(names))):
+        raise ValueError(
+            f"{what}: these representations hold the layers {names}, and a probe numbers its layers by the model's blocks: row l "
+            "has to be block l, or it would fit a direction on one layer and read and steer at another. "
+            "Read every block (read_texts without layers=, or layers=range(k) for the first k) and narrow "
+            "the search with search_layers= or layer=. The embeddings output cannot be part of a probe; "
+            "fit_directions takes it as an array."
+        )
+
+
 def safe_slug(name: str) -> str:
     slug = re.sub(r"[^a-zA-Z0-9._-]+", "_", name.strip())
     return slug.strip("._-") or "concept"

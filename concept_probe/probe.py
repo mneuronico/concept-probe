@@ -33,7 +33,7 @@ from .record import Choice, announce
 from .scoring import ScoreInput, Scores, TokenScorer, score_inputs
 from .settings import settings
 from .stats import _pooled_sd_columns, bootstrap_ci, summarize_tokens
-from .utils import ensure_dir, json_dump, now_tag, resolve_layer_index, safe_slug
+from .utils import check_block_layers, ensure_dir, json_dump, now_tag, resolve_layer_index, safe_slug
 from .visuals import plot_score_hist, plot_sweep
 
 #: Units of a steering dose: as is, the eval items' within-pole SD on the steering direction, or each
@@ -44,7 +44,9 @@ Z_UNITS = ("sd", "poles")
 
 
 # ------------------------------------------------------------------------------------- helpers
-def _as_array(reps: Any) -> np.ndarray:
+def _as_array(reps: Any, what: str = "the representations") -> np.ndarray:
+    """The array of ``reps``, after checking that row l of its layer axis is block l."""
+    check_block_layers(getattr(reps, "layers", None), what)
     return np.asarray(getattr(reps, "data", reps))
 
 
@@ -188,8 +190,10 @@ class ConceptProbe:
         ``<root>/<name>/<run_name or time>`` unless ``save=False`` (or the session does not save),
         with the plots of its evaluation unless ``plots=False``.
         """
-        P, N = _as_array(pos), _as_array(neg)
+        P, N = _as_array(pos, "pos"), _as_array(neg, "neg")
         sets = [] if eval_sets is None else ([eval_sets] if isinstance(eval_sets, EvalSet) else list(eval_sets))
+        for s in sets:
+            check_block_layers(s.layers, f"eval set {s.name!r}")
         if layer is None and not sets:
             raise ValueError("Pass eval_sets= (eval sets, to choose the layer on items that did not train) or layer=.")
         probe = cls._new(name, pos_label, neg_label, model, tokenizer, identity, getattr(pos, "identity", None),
@@ -249,7 +253,7 @@ class ConceptProbe:
             neutral_report = None
             if neutral is not None:
                 cal = probe.calibrations[0]
-                scores = np.einsum("nld,ld->nl", _as_array(neutral).astype(np.float64), read.astype(np.float64))
+                scores = np.einsum("nld,ld->nl", _as_array(neutral, "neutral").astype(np.float64), read.astype(np.float64))
                 cal._add_neutral(scores)
                 z = cal._items_z(scores[:, [probe.layer]], [probe.layer])
                 neutral_report = {"n": int(len(scores)), "mean_score": float(scores[:, probe.layer].mean()),

@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- A probe fitted on representations read with `layers=` that were not every block in order (the
+  embeddings output, or a subset such as `[10, 11]`) took row `l` as block `l`: it fitted the
+  direction on one layer and read and steered at another, without saying so. `ConceptProbe.fit`
+  (its `pos`, `neg`, eval sets and `neutral`), the probe's reading methods and `TargetProbe.fit` now
+  refuse representations whose layers are not blocks `0..k-1`, and say how to read them. Bare arrays
+  are taken as before. `EvalSet` keeps the layers its representations said they hold (`layers`).
+
 ## 0.3.0 (2026-11-06)
 
 - **A tutorial notebook** (`examples/tutorial.ipynb`, with an Open in Colab link in the README) that
